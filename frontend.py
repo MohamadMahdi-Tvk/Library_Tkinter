@@ -1,14 +1,18 @@
 from tkinter import *
 import backend
 
+
 def clear_list():
     list1.delete(0, END)
 
+
 def fill_list(books):
     for book in books:
-        list1.insert(END, book) # End: یعنی آیتم رو به انتهای لیست اضافه کن
+        list1.insert(END, book)  # End: یعنی آیتم رو به انتهای لیست اضافه کن
+
 
 window = Tk()
+window.title("Book Store")
 
 # ========================================== Labels ==========================================
 l1 = Label(window, text="Title")
@@ -41,54 +45,93 @@ e4 = Entry(window, textvariable=isbn_text)
 e4.grid(row=1, column=3)
 
 list1 = Listbox(window, width=35, height=6)
-list1.grid(row=2, column=0, rowspan=6, columnspan=3)
+list1.grid(row=2, column=0, rowspan=6, columnspan=2)
 
-sb1 = Scrollbar(window)
-sb1.grid(row=2, column=2, rowspan=6)
+sb1 = Scrollbar(window, orient=VERTICAL)
+sb1.grid(row=2, column=2, rowspan=6, sticky='ns')
 
 # متصل کردن لیست به اسکرول بار
 list1.configure(yscrollcommand=sb1.set)
 sb1.configure(command=list1.yview)
 
+
+def get_selected_row(event):
+    global selected_book
+
+    if len(list1.curselection()) > 0:
+        index = list1.curselection()[0]
+        selected_book = list1.get(index)
+        # title
+        e1.delete(0, END)
+        e1.insert(END, selected_book[1])
+        # author
+        e2.delete(0, END)
+        e2.insert(END, selected_book[2])
+        # year
+        e3.delete(0, END)
+        e3.insert(END, selected_book[3])
+        # isbn
+        e4.delete(0, END)
+        e4.insert(END, selected_book[4])
+
+
+list1.bind('<<ListboxSelect>>', get_selected_row)
+
+
 def view_command():
-    clear_list() # برای اینکه وقتی ویوآل رو میزنیم، مدام آیتم ها را ادد نکند، و فقط یکبار این کار انجام شود
+    clear_list()  # برای اینکه وقتی ویوآل رو میزنیم، مدام آیتم ها را ادد نکند، و فقط یکبار این کار انجام شود
     books = backend.view()
     fill_list(books)
+
 
 # روش ارسال کامند با استفاده از لامبدا
 b1 = Button(window, text="View All", width=12, command=lambda: view_command())
 b1.grid(row=2, column=3)
+
 
 def search_command():
     clear_list()
     books = backend.search(title=title_text.get(), author=author_text.get(), year=year_text.get(), isbn=isbn_text.get())
     fill_list(books)
 
+
 # روش ارسال کامند بدون استفاده از لامبدا
 b2 = Button(window, text="Search Entry", width=12, command=search_command)
 b2.grid(row=3, column=3)
 
+
 def add_command():
     backend.insert(title=title_text.get(), author=author_text.get(), year=year_text.get(), isbn=isbn_text.get())
-    view_command() # برای اینکه بعد از افزودن، لیست آپدیت شود و آیتم جدید نمایش داده شود
+    view_command()  # برای اینکه بعد از افزودن، لیست آپدیت شود و آیتم جدید نمایش داده شود
+
 
 b3 = Button(window, text="Add Entry", width=12, command=lambda: add_command())
 b3.grid(row=4, column=3)
 
-b4 = Button(window, text="Update Selected", width=12)
+
+def update_command():
+    backend.update(selected_book[0], title_text.get(), author_text.get(), year_text.get(), isbn_text.get())
+    view_command()
+
+
+b4 = Button(window, text="Update Selected", width=12, command=update_command)
 b4.grid(row=5, column=3)
 
-b5 = Button(window, text="Delete Selected", width=12)
+
+def delete_command():
+    backend.delete(selected_book[0])
+    view_command()
+
+
+b5 = Button(window, text="Delete Selected", width=12, command=delete_command)
 b5.grid(row=6, column=3)
 
-b6 = Button(window, text="Close", width=12)
+b6 = Button(window, text="Close", width=12, command=window.destroy)
 b6.grid(row=7, column=3)
 
-
-view_command() # برای اینکه بلافاصله پس از باز شدن برنامه، دیتا ها لود شده و نمایش داده شوند
+view_command()  # برای اینکه بلافاصله پس از باز شدن برنامه، دیتا ها لود شده و نمایش داده شوند
 
 window.mainloop()
-
 
 # Grid:
 # سیستمی در کینتر که برای بخش بندی کردن صفحه کاربرد دارد
